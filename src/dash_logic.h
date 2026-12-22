@@ -12,6 +12,7 @@ typedef enum {
     DASH_LINK_OK,
     DASH_LINK_NO_WIFI,
     DASH_LINK_NO_SHELLY,
+    DASH_LINK_NO_SETTINGS,
 } dash_link_t;
 
 typedef struct {

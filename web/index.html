@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+  <title>Прошивка экрана Shelly</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Прошивка экрана Shelly</h1>
+    <p>Подключите плату Waveshare ESP32-S3-Touch-LCD-5 (1024 × 600) к компьютеру по USB и заполните настройки. Нужен Chrome или Edge.</p>
+    <p class="note">Настройки записываются только на плату. Страница никуда их не отправляет.</p>
+  </header>
+
+  <form id="form" novalidate autocomplete="off">
+    <label class="check"><input type="checkbox" id="keep"> Обновить только прошивку, настройки на плате оставить</label>
+
+    <fieldset id="settings">
+      <h2>Wi-Fi</h2>
+      <div class="row">
+        <div class="field">
+          <label for="ssid">Имя сети</label>
+          <input id="ssid" name="ssid" aria-describedby="ssid-error" autocapitalize="off" spellcheck="false">
+          <p class="error" id="ssid-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" aria-describedby="password-error" autocomplete="new-password">
+          <label class="check small"><input type="checkbox" id="reveal"> Показать пароль</label>
+          <p class="error" id="password-error"></p>
+        </div>
+      </div>
+      <p class="note">Только сеть 2.4 ГГц.</p>
+
+      <h2>Счётчик</h2>
+      <div class="row">
+        <div class="field">
+          <label for="host">Адрес Shelly</label>
+          <input id="host" name="host" placeholder="192.168.10.69" aria-describedby="host-error" autocapitalize="off" spellcheck="false">
+          <p class="error" id="host-error"></p>
+        </div>
+        <div class="field">
+          <label for="model">Модель</label>
+          <select id="model" name="model" aria-describedby="model-error">
+            <option value="pro3em">Shelly Pro 3EM</option>
+            <option value="3em">Shelly 3EM (старая)</option>
+          </select>
+          <p class="error" id="model-error"></p>
+        </div>
+        <div class="field">
+          <label for="breaker_amps">Вводной автомат, А</label>
+          <input id="breaker_amps" name="breaker_amps" inputmode="numeric" value="25" aria-describedby="breaker_amps-error">
+          <p class="error" id="breaker_amps-error"></p>
+        </div>
+      </div>
+
+      <details>
+        <summary>Пороги напряжения, яркость и ночная тема</summary>
+        <div class="row">
+          <div class="field">
+            <label for="voltage_min">Тревога ниже, В</label>
+            <input id="voltage_min" name="voltage_min" inputmode="numeric" value="207" aria-describedby="voltage_min-error">
+            <p class="error" id="voltage_min-error"></p>
+          </div>
+          <div class="field">
+            <label for="voltage_max">Тревога выше, В</label>
+            <input id="voltage_max" name="voltage_max" inputmode="numeric" value="253" aria-describedby="voltage_max-error">
+            <p class="error" id="voltage_max-error"></p>
+          </div>
+          <div class="field">
+            <label for="brightness_day">Яркость днём, %</label>
+            <input id="brightness_day" name="brightness_day" inputmode="numeric" value="80" aria-describedby="brightness_day-error">
+            <p class="error" id="brightness_day-error"></p>
+          </div>
+          <div class="field">
+            <label for="brightness_night">Яркость ночью, %</label>
+            <input id="brightness_night" name="brightness_night" inputmode="numeric" value="20" aria-describedby="brightness_night-error">
+            <p class="error" id="brightness_night-error"></p>
+          </div>
+          <div class="field">
+            <label for="night_start">Ночь с</label>
+            <input id="night_start" name="night_start" type="time" value="22:00" aria-describedby="night_start-error">
+            <p class="error" id="night_start-error"></p>
+          </div>
+          <div class="field">
+            <label for="night_end">Ночь до</label>
+            <input id="night_end" name="night_end" type="time" value="07:00" aria-describedby="night_end-error">
+            <p class="error" id="night_end-error"></p>
+          </div>
+        </div>
+        <p class="note">Время киевское.</p>
+      </details>
+    </fieldset>
+
+    <button id="start" type="submit" disabled>Подключить и прошить</button>
+  </form>
+
+  <section aria-label="Ход прошивки">
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <p id="status" role="status"></p>
+    <details>
+      <summary>Журнал</summary>
+      <pre id="log"></pre>
+    </details>
+  </section>
+
+  <footer id="version"></footer>
+</main>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 #include <stdatomic.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "esp_event.h"
 #include "esp_log.h"
@@ -86,7 +87,7 @@ static void network_worker(void *argument)
     }
 }
 
-void network_time_start(void)
+void network_time_start(const char *ssid, const char *password)
 {
     if (setenv("TZ", DASH_TIMEZONE_POSIX, 1) != 0) {
         abort();
@@ -119,13 +120,13 @@ void network_time_start(void)
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, network_event, NULL));
     wifi_config_t station = {
         .sta = {
-            .ssid = DASH_WIFI_SSID,
-            .password = DASH_WIFI_PASSWORD,
-            .threshold.authmode = sizeof(DASH_WIFI_PASSWORD) == 1
-                                      ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK,
+            .threshold.authmode = password[0] == 0 ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK,
             .sae_pwe_h2e = WPA3_SAE_PWE_BOTH,
         },
     };
+    /* Both fields may be full, without a terminator. */
+    memcpy(station.sta.ssid, ssid, strnlen(ssid, sizeof(station.sta.ssid)));
+    memcpy(station.sta.password, password, strnlen(password, sizeof(station.sta.password)));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &station));
     BaseType_t created = xTaskCreate(network_worker, "dash_network", 4096, NULL, 4, NULL);

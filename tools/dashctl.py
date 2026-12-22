@@ -70,10 +70,17 @@ def validate(config: Path) -> None:
 
 
 @app.command()
-def generate(config: Path, destination: Path) -> None:
+def generate(
+    config: Path,
+    destination: Path,
+    web: Annotated[
+        bool,
+        typer.Option(envvar="DASH_WEB", help="Read Wi-Fi and meter settings from flash instead."),
+    ] = False,
+) -> None:
     """Generate the private C header used by the PlatformIO pre-build hook."""
     parsed = checked_config(config)
-    write_header(parsed, destination)
+    write_header(parsed, destination, web)
     typer.echo("Read-only firmware configuration generated.")
 
 

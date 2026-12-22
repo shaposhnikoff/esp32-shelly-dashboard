@@ -1,9 +1,9 @@
 #include "shelly.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "dash_config.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -11,18 +11,11 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#if DASH_SHELLY_GEN1
-#define SHELLY_URL "http://" DASH_SHELLY_HOST "/status"
-#define shelly_parse shelly_parse_gen1
-#else
-#define SHELLY_URL "http://" DASH_SHELLY_HOST "/rpc/EM.GetStatus?id=0"
-#define shelly_parse shelly_parse_gen2
-#endif
-
 static const char *TAG = "shelly";
 static portMUX_TYPE reading_lock = portMUX_INITIALIZER_UNLOCKED;
 static shelly_reading_t latest;
 static int64_t latest_at;
+static const dash_settings_t *settings;
 
 typedef struct {
     char json[4096];
@@ -61,8 +54,8 @@ static bool fetch(esp_http_client_handle_t client, shelly_reading_t *reading)
         ESP_LOGW(TAG, "HTTP %d%s", status, status == 401 ? ": turn off the Shelly password" : "");
         return false;
     }
-    if (response.overflow || !shelly_parse(response.json, reading)) {
-        ESP_LOGW(TAG, "Unexpected reply; check shelly.model");
+    if (response.overflow || !(settings->gen1 ? shelly_parse_gen1 : shelly_parse_gen2)(response.json, reading)) {
+        ESP_LOGW(TAG, "Unexpected reply; check the Shelly model setting");
         return false;
     }
     return true;
@@ -71,8 +64,11 @@ static bool fetch(esp_http_client_handle_t client, shelly_reading_t *reading)
 static void shelly_worker(void *argument)
 {
     (void)argument;
+    static char url[sizeof(settings->host) + 40];
+    snprintf(url, sizeof(url), "http://%s%s", settings->host,
+             settings->gen1 ? "/status" : "/rpc/EM.GetStatus?id=0");
     const esp_http_client_config_t config = {
-        .url = SHELLY_URL,
+        .url = url,
         .timeout_ms = 3000,
         .event_handler = receive,
         .keep_alive_enable = true,
@@ -101,12 +97,13 @@ static void shelly_worker(void *argument)
             }
             connected = ok;
         }
-        vTaskDelay(pdMS_TO_TICKS(DASH_POLL_SECONDS * 1000));
+        vTaskDelay(pdMS_TO_TICKS(settings->poll_seconds * 1000));
     }
 }
 
-void shelly_start(void)
+void shelly_start(const dash_settings_t *options)
 {
+    settings = options;
     if (xTaskCreate(shelly_worker, "shelly", 6144, NULL, 3, NULL) != pdPASS) {
         abort();
     }
@@ -118,7 +115,7 @@ shelly_reading_t shelly_read(void)
     shelly_reading_t reading = latest;
     int64_t at = latest_at;
     portEXIT_CRITICAL(&reading_lock);
-    if (esp_timer_get_time() - at > (int64_t)DASH_STALE_SECONDS * 1000000) {
+    if (esp_timer_get_time() - at > (int64_t)settings->stale_seconds * 1000000) {
         reading.valid = false;
     }
     return reading;

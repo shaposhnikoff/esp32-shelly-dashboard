@@ -6,6 +6,8 @@ __pycache__/
 dashboard.config.toml
 sdkconfig.shelly-dashboard*
 build/
+dist/
+node_modules/
 managed_components/
 *.bin
 *.elf

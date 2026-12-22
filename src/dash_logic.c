@@ -64,7 +64,9 @@ bool dash_header(char *text, size_t size, dash_link_t link,
 {
     if (link != DASH_LINK_OK) {
         snprintf(text, size, "%s",
-                 link == DASH_LINK_NO_WIFI ? "НЕТ СВЯЗИ С WI-FI" : "НЕТ СВЯЗИ С SHELLY");
+                 link == DASH_LINK_NO_SETTINGS ? "НУЖНА НАСТРОЙКА"
+                 : link == DASH_LINK_NO_WIFI   ? "НЕТ СВЯЗИ С WI-FI"
+                                               : "НЕТ СВЯЗИ С SHELLY");
         return true;
     }
     int count = 0, state = 0;

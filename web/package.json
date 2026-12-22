@@ -1,0 +1,15 @@
+{
+  "name": "shelly-dashboard-flasher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@fontsource/roboto-condensed": "5.2.5",
+    "esbuild": "0.28.2",
+    "esptool-js": "0.7.1",
+    "js-md5": "0.8.3"
+  }
+}

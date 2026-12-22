@@ -1,6 +1,8 @@
 #pragma once
 #include <stdbool.h>
 
+#include "settings.h"
+
 enum { SHELLY_PHASES = 3 };
 
 /* A value the meter did not report is NAN. */
@@ -21,6 +23,7 @@ bool shelly_parse_gen2(const char *json, shelly_reading_t *result);
 /* Gen1, Shelly 3EM: GET /status */
 bool shelly_parse_gen1(const char *json, shelly_reading_t *result);
 
-void shelly_start(void);
+/* The settings must stay valid. Call before shelly_read. */
+void shelly_start(const dash_settings_t *settings);
 /* Latest reading; valid is false when there is none or it is too old. */
 shelly_reading_t shelly_read(void);

@@ -57,6 +57,7 @@ int main(void)
     header(1, 1, 1, DASH_LINK_OK, "НАПРЯЖЕНИЕ L1, L2, L3", true);
     header(230, 230, 230, DASH_LINK_NO_WIFI, "НЕТ СВЯЗИ С WI-FI", true);
     header(230, 230, 230, DASH_LINK_NO_SHELLY, "НЕТ СВЯЗИ С SHELLY", true);
+    header(230, 230, 230, DASH_LINK_NO_SETTINGS, "НУЖНА НАСТРОЙКА", true);
     puts("PASS: header");
 
     assert(dash_voltage_state(206.9f, &limits, 0) == -1);

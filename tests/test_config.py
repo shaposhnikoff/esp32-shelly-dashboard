@@ -115,6 +115,16 @@ def test_generated_strings_survive_the_c_compiler(tmp_path: Path) -> None:
     assert result.stdout == 'Київ"\\123|192.168.10.69/x'.encode()
 
 
+def test_web_build_reads_settings_from_flash(tmp_path: Path) -> None:
+    header = tmp_path / "dash_config.h"
+    arguments = ["generate", str(ROOT / "dashboard.config.example.toml"), str(header)]
+
+    assert CliRunner().invoke(app, arguments).exit_code == 0
+    assert "#define DASH_WEB_BUILD 0\n" in header.read_text()
+    assert CliRunner().invoke(app, arguments, env={"DASH_WEB": "1"}).exit_code == 0
+    assert "#define DASH_WEB_BUILD 1\n" in header.read_text()
+
+
 def test_configuration_is_immutable() -> None:
     config = load_config(ROOT / "dashboard.config.example.toml")
 

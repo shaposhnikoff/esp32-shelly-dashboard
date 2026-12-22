@@ -12,9 +12,9 @@
 #include "lvgl.h"
 
 #include "board.h"
-#include "dash_config.h"
 #include "dash_ui.h"
 #include "network_time.h"
+#include "settings.h"
 #include "shelly.h"
 
 static void flush_display(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *pixels)
@@ -30,16 +30,16 @@ static void tick(void *argument)
     lv_tick_inc(2);
 }
 
-static bool night_now(void)
+static bool night_now(const dash_settings_t *settings)
 {
     struct tm local;
     return network_time_local(&local) &&
-        dash_is_night(local.tm_hour * 60 + local.tm_min, DASH_NIGHT_START, DASH_NIGHT_END);
+        dash_is_night(local.tm_hour * 60 + local.tm_min, settings->night_start, settings->night_end);
 }
 
-static dash_view_t current_view(void)
+static dash_view_t current_view(const dash_settings_t *settings)
 {
-    dash_view_t view = {.reading = shelly_read(), .night = night_now()};
+    dash_view_t view = {.reading = shelly_read(), .night = night_now(settings)};
     wifi_ap_record_t access_point;
     if (view.reading.valid) {
         view.link = DASH_LINK_OK;
@@ -53,7 +53,8 @@ static dash_view_t current_view(void)
 
 void app_main(void)
 {
-    ESP_ERROR_CHECK(board_init(DASH_BRIGHTNESS_DAY));
+    const dash_settings_t *settings = settings_load();
+    ESP_ERROR_CHECK(board_init(settings != NULL ? settings->brightness_day : 80));
     lv_init();
     static lv_disp_draw_buf_t draw_buffer;
     size_t pixels = (size_t)board_width() * 40;
@@ -77,24 +78,29 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_timer_create(&tick_args, &tick_timer));
     ESP_ERROR_CHECK(esp_timer_start_periodic(tick_timer, 2000));
     const dash_limits_t limits = {
-        .voltage_min = DASH_VOLTAGE_MIN,
-        .voltage_max = DASH_VOLTAGE_MAX,
-        .max_power = 3.0f * 230.0f * DASH_BREAKER_AMPS,
+        .voltage_min = settings != NULL ? settings->voltage_min : 207,
+        .voltage_max = settings != NULL ? settings->voltage_max : 253,
+        .max_power = 3.0f * 230.0f * (settings != NULL ? settings->breaker_amps : 25),
     };
     dash_ui_init(&limits);
-    dash_ui_update(&(dash_view_t){.link = DASH_LINK_NO_WIFI});
-    network_time_start();
-    shelly_start();
+    dash_ui_update(&(dash_view_t){
+        .link = settings != NULL ? DASH_LINK_NO_WIFI : DASH_LINK_NO_SETTINGS,
+    });
+    if (settings != NULL) {
+        network_time_start(settings->ssid, settings->password);
+        shelly_start(settings);
+    }
     bool night = false;
     int64_t last_update = -1000000;
     while (true) {
         int64_t now = esp_timer_get_time();
-        if (now - last_update >= 250000) {
-            dash_view_t view = current_view();
+        if (settings != NULL && now - last_update >= 250000) {
+            dash_view_t view = current_view(settings);
             dash_ui_update(&view);
             if (view.night != night) {
                 night = view.night;
-                board_set_brightness(night ? DASH_BRIGHTNESS_NIGHT : DASH_BRIGHTNESS_DAY);
+                board_set_brightness(night ? settings->brightness_night
+                                           : settings->brightness_day);
             }
             last_update = now;
         }

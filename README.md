@@ -15,7 +15,17 @@ It shows voltage, current and power for each phase, plus total power.
 - Shelly Pro 3EM in three-phase mode, or the older Shelly 3EM. Both devices must reach each other over the local network.
 - The Shelly password must be off: the firmware does not support authentication.
 
-## Quick start
+## Flash from the browser
+
+Open <https://shaposhnikoff.github.io/esp32-shelly-dashboard/> in Chrome or Edge on a computer, connect the board over USB, enter the Wi-Fi and meter settings and press the button. Nothing needs to be installed.
+
+The settings go from the page straight to the board, into a separate `config` partition. They are not sent anywhere, and the published firmware contains no passwords. Anyone with physical access to the board can read them from its flash.
+
+The page is built by GitHub Actions on every push to `main`. It is published only after Pages is turned on once: **Settings → Pages → Source: GitHub Actions**. Every build also has a `web-flasher` artifact with the same page. To run it locally, unpack it and serve the folder on `localhost`; browsers do not allow USB access from a file.
+
+To build the page yourself, run `make web` and `make web-serve` (needs Node.js 22).
+
+## Build and flash from the command line
 
 Needs [uv](https://docs.astral.sh/uv/) and a USB cable.
 
@@ -28,7 +38,7 @@ make deploy PORT=/dev/cu.usbmodem...
 make check-device PORT=/dev/cu.usbmodem...               # waits for NTP and a meter reading
 ```
 
-All settings are in `dashboard.config.toml` and are compiled into the image. The file, the generated header and the firmware binaries contain the Wi-Fi password and are ignored by git.
+Here all settings are in `dashboard.config.toml` and are compiled into the image; the `config` partition is ignored. The file, the generated header and the firmware binaries contain the Wi-Fi password and are ignored by git.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -44,12 +54,12 @@ All settings are in `dashboard.config.toml` and are compiled into the image. The
 ## Tests
 
 ```sh
-make test      # config rules, Shelly replies, numbers and warnings, Wi-Fi and NTP recovery
+make test      # config rules, flashing page settings, Shelly replies, warnings, Wi-Fi and NTP recovery
 make lint
 make preview   # renders the real UI to .pio/preview/frames
 ```
 
-Run `make build` once first: it downloads the LVGL and cJSON sources that the native tests use.
+Run `make build` once first: it downloads the LVGL and cJSON sources that the native tests use. The tests also need Node.js 22.
 
 ## Design
 
@@ -62,6 +72,7 @@ Run `make build` once first: it downloads the LVGL and cJSON sources that the na
 ## Files
 
 - `src/`: firmware (ESP-IDF 5.5, LVGL 8.3.11)
+- `web/`: the flashing page
 - `tools/`: configuration, build, fonts and host preview
 - `design/png/`: 1024 × 600 reference renders
 - `design/html/`: the same screens as standalone pages; open in a browser (fonts load from Google Fonts)
@@ -85,6 +96,7 @@ The night theme runs from 22:00 to 07:00 by default. Until the first time sync t
 - **Normal:** the header reads "ОБЩАЯ МОЩНОСТЬ".
 - **Voltage out of range** (below 207 V or above 253 V, i.e. 230 V ± 10 %): the header names the phase, and its voltage gets an accent background with text in the background color. The warning ends only 2 V inside the range, so it does not flicker at the limit. With several phases the header reads "НАПРЯЖЕНИЕ L1, L3".
 - **Large values:** from 10 000 W, and for exports of 1000 W or more, power is shown in kW.
+- **No settings on the board** (web build only): the header reads "НУЖНА НАСТРОЙКА".
 - **No connection to the Shelly or Wi-Fi:** the header says which one, and every value becomes dashes. Old readings are never left on screen.
 - **Scale:** 35 ticks, 0 to 17.25 kW, assuming 3 × 25 A at 230 V. Set `mains.breaker_amps` to the actual main breaker.
 

@@ -162,7 +162,7 @@ int main(void)
 {
     struct tm local;
     assert(!network_time_local(&local));
-    network_time_start();
+    network_time_start("YOUR_WIFI_SSID", "CHANGE_ME_123");
     assert(!network_time_local(&local) && connect_count == 0);
     if (setjmp(worker_done) == 0) {
         worker_entry(NULL);
