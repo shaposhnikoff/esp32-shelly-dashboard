@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.16)
+project(dash_preview C)
+set(CMAKE_C_STANDARD 11)
+get_filename_component(DASH_ROOT "../.." ABSOLUTE)
+set(LVGL_DIR "${DASH_ROOT}/managed_components/lvgl__lvgl" CACHE PATH "LVGL 8.3.11 sources")
+set(LV_CONF_PATH "${DASH_ROOT}/include/lv_conf.h" CACHE STRING "" FORCE)
+add_subdirectory("${LVGL_DIR}" lvgl)
+file(GLOB DASH_FONTS "${DASH_ROOT}/src/fonts/*.c")
+add_executable(dash_preview main.c
+    "${DASH_ROOT}/src/dash_ui.c" "${DASH_ROOT}/src/dash_logic.c" ${DASH_FONTS})
+target_include_directories(dash_preview PRIVATE "${DASH_ROOT}/src")
+target_compile_options(dash_preview PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(dash_preview PRIVATE lvgl m)

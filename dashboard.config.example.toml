@@ -1,0 +1,29 @@
+# Copy to dashboard.config.toml and fill in your own values.
+board = "waveshare-esp32-s3-touch-lcd-5b"
+
+[wifi]
+ssid = "YOUR_WIFI_SSID" # 1..32 UTF-8 bytes
+password = "CHANGE_ME_123" # Empty for open Wi-Fi, 8..63 ASCII, or 64 hex digits
+
+[shelly]
+host = "192.168.10.69" # IPv4 address or DNS name; .local names are not resolved
+model = "pro3em" # pro3em (Shelly Pro 3EM, Gen2) or 3em (older Shelly 3EM, Gen1)
+poll_seconds = 2 # 1..60
+stale_after_seconds = 10 # 3..600, more than poll_seconds; older readings become dashes
+
+[mains]
+breaker_amps = 25 # Main breaker per phase, 6..125; sets the end of the scale
+voltage_min = 207 # Below this the phase is highlighted
+voltage_max = 253 # Above this the phase is highlighted
+
+[display]
+brightness_day = 80 # Percent, 0..100
+brightness_night = 20 # Percent, 0..100
+night_start = "22:00" # Night theme from this local time...
+night_end = "07:00" # ...until this one. Equal times turn the night theme off
+
+[time]
+# Needed only to switch themes. Until the first sync the day theme is shown.
+ntp_servers = ["time.cloudflare.com", "pool.ntp.org", "time.google.com"]
+sync_interval_seconds = 3600 # 60..86400
+timezone = "Europe/Kyiv" # Europe/Kyiv, Etc/UTC, or UTC

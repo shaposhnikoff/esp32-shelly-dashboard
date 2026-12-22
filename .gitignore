@@ -1,0 +1,13 @@
+.pio/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dashboard.config.toml
+sdkconfig.shelly-dashboard*
+build/
+managed_components/
+*.bin
+*.elf
+*.map
+.DS_Store

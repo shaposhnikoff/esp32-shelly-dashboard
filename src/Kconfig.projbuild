@@ -1,0 +1,7 @@
+config DASH_LVGL_SYSTEM_HEAP
+    bool
+    default y
+    select LV_MEM_CUSTOM
+    help
+        Allocate LVGL canvases through the ESP-IDF heap so buffers can
+        use PSRAM.
