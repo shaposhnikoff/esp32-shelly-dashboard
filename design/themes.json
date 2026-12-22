@@ -1,0 +1,18 @@
+{
+  "day": {
+    "background": "#0B0B0C",
+    "text": "#ECE8E0",
+    "muted": "#8A8883",
+    "line": "#33322F",
+    "scale_off": "#3A3936",
+    "accent": "#FF6A2E"
+  },
+  "night": {
+    "background": "#080101",
+    "text": "#F0483A",
+    "muted": "#C03A2F",
+    "line": "#3A100C",
+    "scale_off": "#451410",
+    "accent": "#FF8A78"
+  }
+}
