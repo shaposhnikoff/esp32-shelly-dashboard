@@ -5,6 +5,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "click==8.1.7",
     "esptool==4.9.0",
+    "pip==26.3.1", # PlatformIO installs its tools with it
     "platformio==6.1.18",
     "pydantic==2.12.4",
     "typer==0.20.0",
